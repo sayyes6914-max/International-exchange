@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>베르사유 궁전 분수 & 이차함수 시뮬레이터</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        versailles: {
+                            gold: '#D4AF37',
+                            darkGold: '#AA7C11',
+                            lightGold: '#F3E5AB',
+                            navy: '#0b1d3a',
+                            royalBlue: '#1a365d',
+                            cream: '#fdfbf7',
+                            water: '#38bdf8',
+                        }
+                    },
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],
+                        sans: ['Noto Sans KR', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #081120;
+            color: #e2e8f0;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        .royal-border {
+            border: 2px solid #D4AF37;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+        }
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #FFE58F 0%, #D4AF37 50%, #996515 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #d4af37;
+            border-radius: 3px;
+        }
+        canvas {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Navigation Header -->
+    <header class="bg-versailles-navy border-b border-versailles-gold/40 px-4 py-3 shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-versailles-gold to-yellow-700 flex items-center justify-center shadow-md">
+                    <i class="fa-solid font-bold text-versailles-navy text-xl">f(x)</i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black font-cinzel tracking-wider gold-gradient-text">
+                        Château de Versailles
+                    </h1>
+                    <p class="text-xs text-versailles-lightGold/80">베르사유 궁전 분수 수리학 & 이차함수 탐구 시뮬레이터</p>
+                </div>
+            </div>
+
+            <!-- Header Quick Info / Actions -->
+            <div class="flex items-center space-x-2 text-sm">
+                <button id="btn-mode-explore" class="px-3 py-1.5 rounded-lg bg-versailles-gold text-versailles-navy font-semibold hover:bg-yellow-400 transition shadow">
+                    <i class="fa-solid fa-compass mr-1"></i> 자유 탐구
+                </button>
+                <button id="btn-mode-quiz" class="px-3 py-1.5 rounded-lg bg-slate-800 text-versailles-lightGold border border-versailles-gold/40 hover:bg-slate-700 transition">
+                    <i class="fa-solid fa-bullseye mr-1"></i> 타겟 챌린지
+                </button>
+                <button id="btn-info-modal" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-600 hover:bg-slate-700 transition">
+                    <i class="fa-solid fa-book-open mr-1"></i> 수학 원리
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column: Canvas Viewport (8 Cols) -->
+        <section class="lg:col-span-7 flex flex-col space-y-4">
+
+            <!-- Canvas Container -->
+            <div class="relative bg-slate-950 rounded-xl overflow-hidden royal-border flex-1 min-h-[420px] md:min-h-[500px] flex flex-col justify-between shadow-2xl">
+
+                <!-- Top Canvas Overlay Bar -->
+                <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 backdrop-blur-md px-3 py-2 rounded-lg border border-slate-700 text-xs">
+                    <div class="flex items-center space-x-2">
+                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="preset-title" class="font-bold text-amber-300">라토나 분수 (Bassin de Latone)</span>
+                    </div>
+                    <div class="flex items-center space-x-3 text-slate-300">
+                        <label class="flex items-center space-x-1 cursor-pointer hover:text-white">
+                            <input type="checkbox" id="chk-grid" checked class="accent-amber-500 rounded">
+                            <span>좌표격자</span>
+                        </label>
+                        <label class="flex items-center space-x-1 cursor-pointer hover:text-white">
+                            <input type="checkbox" id="chk-curve" checked class="accent-amber-500 rounded">
+                            <span>함수곡선</span>
+                        </label>
+                        <label class="flex items-center space-x-1 cursor-pointer hover:text-white">
+                            <input type="checkbox" id="chk-points" checked class="accent-amber-500 rounded">
+                            <span>주요점(꼭짓점/절편)</span>
+                        </label>
+                        <label class="flex items-center space-x-1 cursor-pointer hover:text-white">
+                            <input type="checkbox" id="chk-particles" checked class="accent-amber-500 rounded">
+                            <span>물줄기 입자</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Simulation Interactive Canvas -->
+                <canvas id="fountainCanvas" class="w-full h-full cursor-crosshair"></canvas>
+
+                <!-- Floating Canvas Hint / Notification -->
+                <div id="canvas-hint" class="absolute bottom-3 left-3 bg-slate-900/90 text-amber-200 text-xs px-3 py-1.5 rounded-md border border-amber-500/30 backdrop-blur pointer-events-none">
+                    <i class="fa-solid fa-hand-pointer mr-1"></i> 화면의 <span class="text-amber-400 font-bold">꼭짓점(V)</span> 또는 <span class="text-cyan-400 font-bold">X절편</span>을 직접 드래그하여 함수를 변경할 수 있습니다.
+                </div>
+
+                <!-- Game Score Overlay (Active in Quiz Mode) -->
+                <div id="quiz-overlay" class="hidden absolute top-14 right-3 bg-amber-950/90 border border-amber-500/60 p-3 rounded-lg text-xs space-y-1 shadow-lg text-amber-100 backdrop-blur">
+                    <div class="font-bold text-amber-400 text-sm"><i class="fa-solid fa-trophy mr-1"></i> 타겟 챌린지</div>
+                    <div>남은 시도: <span id="quiz-attempts" class="font-bold text-white">5</span>회</div>
+                    <div>점수: <span id="quiz-score" class="font-bold text-yellow-300">0</span> 점</div>
+                    <button id="btn-next-target" class="mt-2 w-full py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded transition">
+                        새 목표 생성
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Preset Selection Buttons -->
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800 flex flex-wrap gap-2 items-center justify-between">
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider"><i class="fa-solid fa-landmark mr-1"></i> 명작 분수 프리셋:</span>
+                <div class="flex flex-wrap gap-2">
+                    <button data-preset="latona" class="btn-preset active px-3 py-1.5 text-xs rounded-lg border border-amber-500/40 bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 transition">
+                        라토나 분수
+                    </button>
+                    <button data-preset="apollo" class="btn-preset px-3 py-1.5 text-xs rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                        아폴로 전차 분수
+                    </button>
+                    <button data-preset="encelade" class="btn-preset px-3 py-1.5 text-xs rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                        엔셀라두스 대분수
+                    </button>
+                    <button data-preset="mirror" class="btn-preset px-3 py-1.5 text-xs rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                        거울의 분수 (대칭형)
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Right Column: Mathematics & Controls Dashboard (5 Cols) -->
+        <section class="lg:col-span-5 flex flex-col space-y-4 custom-scrollbar overflow-y-auto max-h-[calc(100vh-100px)]">
+
+            <!-- Equation Display Card -->
+            <div class="bg-slate-900 p-4 rounded-xl border border-versailles-gold/30 shadow-xl space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                    <h2 class="text-sm font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-square-root-variable"></i> 실시간 이차함수 수식
+                    </h2>
+                    <span class="text-[10px] bg-amber-500/10 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">y = f(x)</span>
+                </div>
+
+                <!-- Mathematical Expressions Rendered -->
+                <div class="space-y-2 bg-slate-950 p-3 rounded-lg font-mono text-sm border border-slate-800">
+                    <!-- Standard Form -->
+                    <div class="flex justify-between items-center text-slate-300">
+                        <span class="text-xs text-slate-500 font-sans">일반형:</span>
+                        <span id="math-standard" class="text-amber-300 font-bold text-base">y = -0.20x² + 0.00x + 8.00</span>
+                    </div>
+                    <!-- Vertex Form -->
+                    <div class="flex justify-between items-center text-slate-300 border-t border-slate-900 pt-1.5">
+                        <span class="text-xs text-slate-500 font-sans">표준형 (꼭짓점):</span>
+                        <span id="math-vertex" class="text-emerald-400 font-bold text-sm">y = -0.20(x - 0.00)² + 8.00</span>
+                    </div>
+                    <!-- Factored Form -->
+                    <div class="flex justify-between items-center text-slate-300 border-t border-slate-900 pt-1.5">
+                        <span class="text-xs text-slate-500 font-sans">인수분해형 (해):</span>
+                        <span id="math-factored" class="text-cyan-400 font-bold text-xs">y = -0.20(x + 6.32)(x - 6.32)</span>
+                    </div>
+                </div>
+
+                <!-- Dynamic Properties Table -->
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="bg-slate-950/60 p-2 rounded border border-slate-800">
+                        <span class="text-slate-400 block text-[10px]">최고점 (꼭짓점 V)</span>
+                        <span id="prop-vertex" class="font-bold text-amber-300 font-mono">(0.00, 8.00) m</span>
+                    </div>
+                    <div class="bg-slate-950/60 p-2 rounded border border-slate-800">
+                        <span class="text-slate-400 block text-[10px]">물줄기 도달 거리 (수평)</span>
+                        <span id="prop-range" class="font-bold text-cyan-300 font-mono">12.65 m</span>
+                    </div>
+                    <div class="bg-slate-950/60 p-2 rounded border border-slate-800">
+                        <span class="text-slate-400 block text-[10px]">수평 절편 (낙하 지점)</span>
+                        <span id="prop-roots" class="font-bold text-slate-300 font-mono">x = ±6.32 m</span>
+                    </div>
+                    <div class="bg-slate-950/60 p-2 rounded border border-slate-800">
+                        <span class="text-slate-400 block text-[10px]">곡률 계수 (a)</span>
+                        <span id="prop-a" class="font-bold text-pink-400 font-mono">-0.20</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Parameter Control Panel -->
+            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 shadow-xl space-y-4">
+                <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider flex items-center justify-between border-b border-slate-800 pb-2">
+                    <span><i class="fa-solid fa-sliders text-amber-400 mr-1.5"></i> 계수 조절 (Parameters)</span>
+                    <button id="btn-reset-params" class="text-xs text-slate-400 hover:text-amber-300 transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> 초기화
+                    </button>
+                </h2>
+
+                <!-- Slider 1: Curvature a -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-xs">
+                        <label for="slider-a" class="text-slate-300 font-medium">
+                            <span class="text-pink-400 font-bold">a</span> (위로 뾰족한 정도 / 곡률):
+                        </label>
+                        <span id="val-a" class="font-mono font-bold text-pink-400">0.20</span>
+                    </div>
+                    <input type="range" id="slider-a" min="0.05" max="0.80" step="0.01" value="0.20"
+                           class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-pink-500">
+                    <div class="flex justify-between text-[10px] text-slate-500">
+                        <span>넓은 완만한 물줄기 (0.05)</span>
+                        <span>좁고 높게 솟는 물줄기 (0.80)</span>
+                    </div>
+                </div>
+
+                <!-- Slider 2: Vertex X (h) -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-xs">
+                        <label for="slider-h" class="text-slate-300 font-medium">
+                            <span class="text-emerald-400 font-bold">h</span> (최고점 수평 위치):
+                        </label>
+                        <span id="val-h" class="font-mono font-bold text-emerald-400">0.00 m</span>
+                    </div>
+                    <input type="range" id="slider-h" min="-6.0" max="6.0" step="0.1" value="0.0"
+                           class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                    <div class="flex justify-between text-[10px] text-slate-500">
+                        <span>좌측 이동 (-6m)</span>
+                        <span>중앙 (0m)</span>
+                        <span>우측 이동 (+6m)</span>
+                    </div>
+                </div>
+
+                <!-- Slider 3: Vertex Y (k) -->
+                <div class="space-y-1">
+                    <div class="flex justify-between text-xs">
+                        <label for="slider-k" class="text-slate-300 font-medium">
+                            <span class="text-amber-400 font-bold">k</span> (분수 최고 높이):
+                        </label>
+                        <span id="val-k" class="font-mono font-bold text-amber-400">8.00 m</span>
+                    </div>
+                    <input type="range" id="slider-k" min="2.0" max="14.0" step="0.2" value="8.0"
+                           class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500">
+                    <div class="flex justify-between text-[10px] text-slate-500">
+                        <span>낮은 수조 (2m)</span>
+                        <span>궁전 최고 분수 (14m)</span>
+                    </div>
+                </div>
+
+                <!-- Advanced Fountain Visual Settings -->
+                <div class="pt-2 border-t border-slate-800 grid grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <label class="text-slate-400 block mb-1">분수 분사 배치 모드</label>
+                        <select id="select-symmetry" class="w-full bg-slate-950 border border-slate-700 text-slate-200 rounded px-2 py-1 text-xs">
+                            <option value="symmetric">좌우 대칭 분사 (2개)</option>
+                            <option value="single-right">우측 분사 (1개)</option>
+                            <option value="single-left">좌측 분사 (1개)</option>
+                            <option value="multi-arch">다중 동심원 분사 (4개)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-slate-400 block mb-1">물줄기 유량/속도</label>
+                        <input type="range" id="slider-speed" min="1" max="3" step="0.2" value="1.8"
+                               class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-500 mt-2">
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Historical & Mathematical Context Card -->
+            <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-2 text-xs text-slate-300">
+                <h3 class="font-bold text-amber-400 flex items-center gap-1.5">
+                    <i class="fa-solid fa-lightbulb"></i> 베르사유 분수와 수학 이야기
+                </h3>
+                <p class="leading-relaxed">
+                    17세기 루이 14세 시대 설계된 베르사유 궁전의 분수는 중력과 물의 초기 분사 속도에 의한 <strong class="text-amber-200">포물선 운동(Parabolic Motion)</strong>을 정확히 따릅니다.
+                </p>
+                <p class="text-slate-400 leading-relaxed">
+                    공기 저항을 무시할 때 수평 방향 속도 $v_x$는 일정하고, 수직 방향은 중력가속도 $g$에 의해 $y(t) = v_y t - \frac{1}{2}gt^2$이 되어 시간 $t$를 소거하면 이차함수 $y = -ax^2 + bx + c$ 형태의 매끄러운 포물선 물줄기를 얻게 됩니다.
+                </p>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Educational Info Modal -->
+    <div id="info-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-versailles-gold max-w-2xl w-full rounded-2xl p-6 space-y-4 text-slate-200 shadow-2xl relative max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <button id="btn-close-modal" class="absolute top-4 right-4 text-slate-400 hover:text-white text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center space-x-3 border-b border-slate-800 pb-3">
+                <div class="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-500 flex items-center justify-center text-amber-400 text-xl font-bold">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-amber-300">베르사유 수리학과 이차함수 원리</h3>
+                    <p class="text-xs text-slate-400">17세기 왕립 과학아카데미와 물줄기 곡선 방정식</p>
+                </div>
+            </div>
+
+            <div class="space-y-3 text-xs md:text-sm leading-relaxed text-slate-300">
+                <div class="bg-slate-950 p-3 rounded-lg border border-slate-800">
+                    <h4 class="font-bold text-amber-400 mb-1">1. 이차함수 표준형: $y = -a(x - h)^2 + k$</h4>
+                    <ul class="list-disc list-inside space-y-1 text-slate-300">
+                        <li><strong class="text-amber-300">꼭짓점 $(h, k)$:</strong> 분수 물줄기가 도달하는 최상단 위치입니다. $k$는 최고 높이(m), $h$는 좌우 중심 위치입니다.</li>
+                        <li><strong class="text-pink-400">곡률 $a$:</strong> 물줄기의 퍼짐 정도를 결정합니다. $a$가 클수록 물줄기가 좁고 가파르게 솟구쳤다 떨어집니다.</li>
+                        <li><strong class="text-cyan-300">x절편 (해):</strong> $y=0$일 때 수조에 물이 떨어지는 낙하 위치 $x = h \pm \sqrt{k/a}$ 입니다.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-950 p-3 rounded-lg border border-slate-800">
+                    <h4 class="font-bold text-amber-400 mb-1">2. 물줄기 도달 거리 공식</h4>
+                    <p>분수 노즐에서 분사된 물이 그리는 포물선의 전체 폭(도달 거리) $D$는 다음과 같이 계산됩니다:</p>
+                    <p class="font-mono text-center my-2 text-cyan-300 text-base font-bold">D = 2 \times \sqrt{\frac{k}{a}}</p>
+                    <p class="text-slate-400 text-[11px]">즉, 수압을 높여 최고 높이 $k$를 2배로 올리면 낙하 거리는 $\sqrt{2} \approx 1.41$배 늘어납니다.</p>
+                </div>
+
+                <div class="bg-slate-950 p-3 rounded-lg border border-slate-800">
+                    <h4 class="font-bold text-amber-400 mb-1">3. 베르사유 궁전의 '마르시 프로젝트' (Machine de Marly)</h4>
+                    <p>루이 14세는 센 강에서 높이 160m 위로 물을 퍼올리기 위해 당시 최첨단 기계 장치인 '마르시의 수차'를 제작했습니다. 당시 수학자들과 물리학자들은 분수 노즐 각도와 최고 높이 간의 이차함수적 관계를 활용하여 효율적인 분수 연출을 계산했습니다.</p>
+                </div>
+            </div>
+
+            <div class="pt-2 text-right">
+                <button id="btn-modal-ok" class="px-5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-lg transition">
+                    확인 및 탐구 시작
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Global Application State ---
+        const state = {
+            // Quadratic Parameters: y = -a*(x - h)^2 + k
+            a: 0.20,
+            h: 0.0,
+            k: 8.0,
+            
+            // Visual Options
+            symmetry: 'symmetric', // 'symmetric', 'single-right', 'single-left', 'multi-arch'
+            waterSpeed: 1.8,
+            showGrid: true,
+            showCurve: true,
+            showPoints: true,
+            showParticles: true,
+
+            // Interactive Drag State
+            draggingHandle: null, // 'vertex', 'rootLeft', 'rootRight'
+            mouseWorld: { x: 0, y: 0 },
+
+            // Mode & Preset
+            mode: 'explore', // 'explore', 'quiz'
+            currentPreset: 'latona',
+
+            // Quiz Mode State
+            quiz: {
+                targetX: 5.0,
+                targetY: 4.0,
+                targetRadius: 0.8,
+                attempts: 5,
+                score: 0,
+                hit: false
+            },
+
+            // Coordinate System Mapping
+            // World Bounds: X: [-10, 10] meters, Y: [0, 14] meters
+            worldMinX: -10,
+            worldMaxX: 10,
+            worldMinY: -1,
+            worldMaxY: 13,
+
+            // Particles Array
+            particles: []
+        };
+
+        // Presets Definition
+        const presets = {
+            latona: {
+                name: '라토나 분수 (Bassin de Latone)',
+                a: 0.22,
+                h: 0.0,
+                k: 7.5,
+                symmetry: 'symmetric',
+                desc: '중앙 라토나 상을 중심으로 3단 동심원 층으로 퍼지는 대표적인 대칭 포물선 분수'
+            },
+            apollo: {
+                name: '아폴로 전차 분수 (Bassin d\'Apollon)',
+                a: 0.12,
+                h: 1.5,
+                k: 9.5,
+                symmetry: 'multi-arch',
+                desc: '수면을 뚫고 오르는 태양신 아폴로의 전차와 웅장하게 멀리 퍼지는 분수'
+            },
+            encelade: {
+                name: '엔셀라두스 대분수 (Bosquet d\'Encélade)',
+                a: 0.45,
+                h: 0.0,
+                k: 12.0,
+                symmetry: 'symmetric',
+                desc: '거인 엔셀라두스의 입에서 하늘 높이 25미터까지 솟구치는 가파른 곡률의 대분수'
+            },
+            mirror: {
+                name: '거울의 분수 (Bassin du Miroir)',
+                a: 0.18,
+                h: -2.0,
+                k: 6.0,
+                symmetry: 'single-right',
+                desc: '음악 연주에 맞추어 리드미컬하게 기하학적 곡선을 바꾸는 분수 연출'
+            }
+        };
+
+        // Canvas & DOM References
+        let canvas, ctx;
+
+        // Initialize Application on Window Load
+        window.addEventListener('load', () => {
+            initDOMReferences();
+            initCanvas();
+            setupEventListeners();
+            applyPreset('latona');
+            
+            // Start Simulation Loop
+            requestAnimationFrame(animLoop);
+        });
+
+        function initDOMReferences() {
+            canvas = document.getElementById('fountainCanvas');
+            ctx = canvas.getContext('2d');
+        }
+
+        function initCanvas() {
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+
+        // Coordinate System Transformation Helpers
+        function worldToScreen(wx, wy) {
+            const sx = ((wx - state.worldMinX) / (state.worldMaxX - state.worldMinX)) * canvas.width;
+            const sy = canvas.height - ((wy - state.worldMinY) / (state.worldMaxY - state.worldMinY)) * canvas.height;
+            return { x: sx, y: sy };
+        }
+
+        function screenToWorld(sx, sy) {
+            const wx = state.worldMinX + (sx / canvas.width) * (state.worldMaxX - state.worldMinX);
+            const wy = state.worldMinY + ((canvas.height - sy) / canvas.height) * (state.worldMaxY - state.worldMinY);
+            return { x: wx, y: wy };
+        }
+
+        // Math Evaluation Helpers
+        function evalParabola(x, a = state.a, h = state.h, k = state.k) {
+            return -a * Math.pow(x - h, 2) + k;
+        }
+
+        function getRoots(a = state.a, h = state.h, k = state.k) {
+            if (k / a < 0) return [];
+            const delta = Math.sqrt(k / a);
+            return [h - delta, h + delta];
+        }
+
+        // --- STREAMING_CHUNK:Handling UI interactions and update functions... ---
+        function updateUI() {
+            // Update Slider Elements
+            document.getElementById('slider-a').value = state.a.toFixed(2);
+            document.getElementById('val-a').textContent = state.a.toFixed(2);
+
+            document.getElementById('slider-h').value = state.h.toFixed(1);
+            document.getElementById('val-h').textContent = state.h.toFixed(2) + ' m';
+
+            document.getElementById('slider-k').value = state.k.toFixed(1);
+            document.getElementById('val-k').textContent = state.k.toFixed(2) + ' m';
+
+            // Calculate Mathematical Forms
+            const a = state.a;
+            const h = state.h;
+            const k = state.k;
+
+            // Standard Form: y = ax^2 + bx + c
+            // -a*(x-h)^2 + k = -a(x^2 - 2hx + h^2) + k = -a x^2 + (2ah) x + (k - a h^2)
+            const coeffA = -a;
+            const coeffB = 2 * a * h;
+            const coeffC = k - a * h * h;
+
+            const formatNum = (n) => {
+                const s = n.toFixed(2);
+                return n >= 0 ? `+ ${s}` : `- ${Math.abs(n).toFixed(2)}`;
+            };
+
+            // Render Standard Text
+            const stdStr = `y = ${coeffA.toFixed(2)}x² ${formatNum(coeffB)}x ${formatNum(coeffC)}`;
+            document.getElementById('math-standard').textContent = stdStr;
+
+            // Render Vertex Text
+            const hSign = h >= 0 ? `- ${h.toFixed(2)}` : `+ ${Math.abs(h).toFixed(2)}`;
+            const vertStr = `y = -${a.toFixed(2)}(x ${hSign})² + ${k.toFixed(2)}`;
+            document.getElementById('math-vertex').textContent = vertStr;
+
+            // Render Factored Text
+            const roots = getRoots(a, h, k);
+            if (roots.length === 2) {
+                const r1Str = roots[0] >= 0 ? `- ${roots[0].toFixed(2)}` : `+ ${Math.abs(roots[0]).toFixed(2)}`;
+                const r2Str = roots[1] >= 0 ? `- ${roots[1].toFixed(2)}` : `+ ${Math.abs(roots[1]).toFixed(2)}`;
+                document.getElementById('math-factored').textContent = `y = -${a.toFixed(2)}(x ${r1Str})(x ${r2Str})`;
+            } else {
+                document.getElementById('math-factored').textContent = `실해 없음 (y < 0)`;
+            }
+
+            // Properties
+            document.getElementById('prop-vertex').textContent = `(${h.toFixed(2)}, ${k.toFixed(2)}) m`;
+            document.getElementById('prop-a').textContent = `-${a.toFixed(2)}`;
+
+            if (roots.length === 2) {
+                const range = Math.abs(roots[1] - roots[0]);
+                document.getElementById('prop-range').textContent = `${range.toFixed(2)} m`;
+                document.getElementById('prop-roots').textContent = `x1 = ${roots[0].toFixed(2)}, x2 = ${roots[1].toFixed(2)}`;
+            } else {
+                document.getElementById('prop-range').textContent = `0.00 m`;
+                document.getElementById('prop-roots').textContent = `N/A`;
+            }
+        }
+
+        function setupEventListeners() {
+            // Slider Controls
+            document.getElementById('slider-a').addEventListener('input', (e) => {
+                state.a = parseFloat(e.target.value);
+                updateUI();
+            });
+
+            document.getElementById('slider-h').addEventListener('input', (e) => {
+                state.h = parseFloat(e.target.value);
+                updateUI();
+            });
+
+            document.getElementById('slider-k').addEventListener('input', (e) => {
+                state.k = parseFloat(e.target.value);
+                updateUI();
+            });
+
+            document.getElementById('select-symmetry').addEventListener('change', (e) => {
+                state.symmetry = e.target.value;
+            });
+
+            document.getElementById('slider-speed').addEventListener('input', (e) => {
+                state.waterSpeed = parseFloat(e.target.value);
+            });
+
+            // Checkbox Display Toggles
+            document.getElementById('chk-grid').addEventListener('change', (e) => state.showGrid = e.target.checked);
+            document.getElementById('chk-curve').addEventListener('change', (e) => state.showCurve = e.target.checked);
+            document.getElementById('chk-points').addEventListener('change', (e) => state.showPoints = e.target.checked);
+            document.getElementById('chk-particles').addEventListener('change', (e) => state.showParticles = e.target.checked);
+
+            // Reset Button
+            document.getElementById('btn-reset-params').addEventListener('click', () => {
+                if (presets[state.currentPreset]) {
+                    applyPreset(state.currentPreset);
+                } else {
+                    state.a = 0.20; state.h = 0.0; state.k = 8.0;
+                    updateUI();
+                }
+            });
+
+            // Preset Buttons
+            document.querySelectorAll('.btn-preset').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const presetKey = e.currentTarget.getAttribute('data-preset');
+                    document.querySelectorAll('.btn-preset').forEach(b => {
+                        b.classList.remove('active', 'bg-amber-500/20', 'text-amber-300', 'border-amber-500/40');
+                        b.classList.add('bg-slate-800', 'text-slate-300', 'border-slate-700');
+                    });
+                    e.currentTarget.classList.add('active', 'bg-amber-500/20', 'text-amber-300', 'border-amber-500/40');
+                    e.currentTarget.classList.remove('bg-slate-800', 'text-slate-300', 'border-slate-700');
+
+                    applyPreset(presetKey);
+                });
+            });
+
+            // Modes
+            document.getElementById('btn-mode-explore').addEventListener('click', () => {
+                setMode('explore');
+            });
+            document.getElementById('btn-mode-quiz').addEventListener('click', () => {
+                setMode('quiz');
+            });
+
+            document.getElementById('btn-next-target').addEventListener('click', generateQuizTarget);
+
+            // Modal Controls
+            document.getElementById('btn-info-modal').addEventListener('click', () => {
+                document.getElementById('info-modal').classList.remove('hidden');
+            });
+            document.getElementById('btn-close-modal').addEventListener('click', () => {
+                document.getElementById('info-modal').classList.add('hidden');
+            });
+            document.getElementById('btn-modal-ok').addEventListener('click', () => {
+                document.getElementById('info-modal').classList.add('hidden');
+            });
+
+            // Canvas Mouse & Touch Drag Interactions
+            canvas.addEventListener('mousedown', handlePointerDown);
+            canvas.addEventListener('mousemove', handlePointerMove);
+            window.addEventListener('mouseup', handlePointerUp);
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 0) {
+                    const touch = e.touches[0];
+                    handlePointerDown({ clientX: touch.clientX, clientY: touch.clientY });
+                }
+            }, { passive: true });
+
+            canvas.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) {
+                    const touch = e.touches[0];
+                    handlePointerMove({ clientX: touch.clientX, clientY: touch.clientY });
+                }
+            }, { passive: true });
+
+            window.addEventListener('touchend', handlePointerUp);
+        }
+
+        function setMode(mode) {
+            state.mode = mode;
+            const btnExplore = document.getElementById('btn-mode-explore');
+            const btnQuiz = document.getElementById('btn-mode-quiz');
+            const quizOverlay = document.getElementById('quiz-overlay');
+
+            if (mode === 'explore') {
+                btnExplore.className = "px-3 py-1.5 rounded-lg bg-versailles-gold text-versailles-navy font-semibold hover:bg-yellow-400 transition shadow";
+                btnQuiz.className = "px-3 py-1.5 rounded-lg bg-slate-800 text-versailles-lightGold border border-versailles-gold/40 hover:bg-slate-700 transition";
+                quizOverlay.classList.add('hidden');
+            } else {
+                btnQuiz.className = "px-3 py-1.5 rounded-lg bg-versailles-gold text-versailles-navy font-semibold hover:bg-yellow-400 transition shadow";
+                btnExplore.className = "px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-600 hover:bg-slate-700 transition";
+                quizOverlay.classList.remove('hidden');
+                generateQuizTarget();
+            }
+        }
+
+        function generateQuizTarget() {
+            // Generate target in world coordinates
+            state.quiz.targetX = (Math.random() * 8.0 - 4.0); // -4 to 4
+            state.quiz.targetY = (Math.random() * 6.0 + 2.0);  // 2 to 8
+            state.quiz.hit = false;
+            document.getElementById('quiz-attempts').textContent = state.quiz.attempts;
+            document.getElementById('quiz-score').textContent = state.quiz.score;
+        }
+
+        function applyPreset(key) {
+            if (!presets[key]) return;
+            const p = presets[key];
+            state.currentPreset = key;
+            state.a = p.a;
+            state.h = p.h;
+            state.k = p.k;
+            state.symmetry = p.symmetry;
+
+            document.getElementById('select-symmetry').value = p.symmetry;
+            document.getElementById('preset-title').textContent = p.name;
+            updateUI();
+        }
+
+        // Pointer Drag Mechanics
+        function getCanvasMouseWorld(e) {
+            const rect = canvas.getBoundingClientRect();
+            const sx = e.clientX - rect.left;
+            const sy = e.clientY - rect.top;
+            return { world: screenToWorld(sx, sy), screen: { x: sx, y: sy } };
+        }
+
+        function handlePointerDown(e) {
+            const { world, screen } = getCanvasMouseWorld(e);
+            state.mouseWorld = world;
+
+            // Check distance to Vertex (h, k)
+            const vScreen = worldToScreen(state.h, state.k);
+            const distVertex = Math.hypot(screen.x - vScreen.x, screen.y - vScreen.y);
+
+            // Check distance to Roots
+            const roots = getRoots();
+            let distRoot1 = 999, distRoot2 = 999;
+            let r1Screen, r2Screen;
+
+            if (roots.length === 2) {
+                r1Screen = worldToScreen(roots[0], 0);
+                r2Screen = worldToScreen(roots[1], 0);
+                distRoot1 = Math.hypot(screen.x - r1Screen.x, screen.y - r1Screen.y);
+                distRoot2 = Math.hypot(screen.x - r2Screen.x, screen.y - r2Screen.y);
+            }
+
+            const hitRadius = 24; // pixels
+
+            if (distVertex < hitRadius) {
+                state.draggingHandle = 'vertex';
+            } else if (distRoot1 < hitRadius) {
+                state.draggingHandle = 'rootLeft';
+            } else if (distRoot2 < hitRadius) {
+                state.draggingHandle = 'rootRight';
+            } else {
+                state.draggingHandle = null;
+            }
+        }
+
+        function handlePointerMove(e) {
+            const { world, screen } = getCanvasMouseWorld(e);
+            state.mouseWorld = world;
+
+            if (!state.draggingHandle) return;
+
+            if (state.draggingHandle === 'vertex') {
+                // Dragging vertex changes h and k
+                state.h = Math.max(-8.0, Math.min(8.0, world.x));
+                state.k = Math.max(1.5, Math.min(13.0, world.y));
+            } else if (state.draggingHandle === 'rootRight') {
+                // Dragging right root adjusts curvature a
+                if (world.x > state.h + 0.5) {
+                    const deltaX = world.x - state.h;
+                    // deltaX = sqrt(k/a) => a = k / (deltaX^2)
+                    const newA = state.k / (deltaX * deltaX);
+                    state.a = Math.max(0.04, Math.min(0.85, newA));
+                }
+            } else if (state.draggingHandle === 'rootLeft') {
+                // Dragging left root adjusts curvature a
+                if (world.x < state.h - 0.5) {
+                    const deltaX = state.h - world.x;
+                    const newA = state.k / (deltaX * deltaX);
+                    state.a = Math.max(0.04, Math.min(0.85, newA));
+                }
+            }
+
+            updateUI();
+        }
+
+        function handlePointerUp() {
+            state.draggingHandle = null;
+        }
+
+        // --- STREAMING_CHUNK:Rendering particle system and water streams... ---
+        function updateParticles() {
+            // Spawn new particles
+            const roots = getRoots();
+            if (roots.length === 2 && state.showParticles) {
+                const spawnCount = Math.round(state.waterSpeed * 2);
+
+                const createParticle = (startX, targetX, isRight) => {
+                    return {
+                        x: startX,
+                        progress: 0, // 0 to 1 along parabola
+                        speed: (0.008 + Math.random() * 0.004) * state.waterSpeed,
+                        size: 2 + Math.random() * 2.5,
+                        opacity: 0.8 + Math.random() * 0.2,
+                        isRight: isRight,
+                        startX: startX,
+                        targetX: targetX
+                    };
+                };
+
+                for (let i = 0; i < spawnCount; i++) {
+                    // Depending on symmetry mode
+                    if (state.symmetry === 'symmetric' || state.symmetry === 'multi-arch') {
+                        // Jet 1: Left root to vertex to right root
+                        state.particles.push(createParticle(roots[0], roots[1], true));
+                        // Jet 2: Right root to vertex to left root
+                        state.particles.push(createParticle(roots[1], roots[0], false));
+
+                        if (state.symmetry === 'multi-arch') {
+                            // Secondary smaller inner arches
+                            const subK = state.k * 0.6;
+                            const subRoots = getRoots(state.a * 1.5, state.h, subK);
+                            if (subRoots.length === 2) {
+                                state.particles.push(createParticle(subRoots[0], subRoots[1], true));
+                                state.particles.push(createParticle(subRoots[1], subRoots[0], false));
+                            }
+                        }
+                    } else if (state.symmetry === 'single-right') {
+                        state.particles.push(createParticle(roots[0], roots[1], true));
+                    } else if (state.symmetry === 'single-left') {
+                        state.particles.push(createParticle(roots[1], roots[0], false));
+                    }
+                }
+            }
+
+            // Update existing particles
+            for (let i = state.particles.length - 1; i >= 0; i--) {
+                const p = state.particles[i];
+                p.progress += p.speed;
+
+                if (p.progress >= 1.0) {
+                    state.particles.splice(i, 1);
+                    continue;
+                }
+
+                // Interpolate X position
+                p.x = p.startX + (p.targetX - p.startX) * p.progress;
+                p.y = evalParabola(p.x);
+
+                // Check Quiz Hit Condition
+                if (state.mode === 'quiz' && !state.quiz.hit) {
+                    const distToTarget = Math.hypot(p.x - state.quiz.targetX, p.y - state.quiz.targetY);
+                    if (distToTarget < state.quiz.targetRadius) {
+                        state.quiz.hit = true;
+                        state.quiz.score += 100;
+                        document.getElementById('quiz-score').textContent = state.quiz.score;
+                    }
+                }
+            }
+
+            // Limit particle pool length for performance
+            if (state.particles.length > 600) {
+                state.particles.splice(0, state.particles.length - 600);
+            }
+        }
+
+        // --- STREAMING_CHUNK:Drawing canvas elements, axes, curves, and palace background... ---
+        function renderCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 1. Draw Royal Palace Garden Background Gradient
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            bgGrad.addColorStop(0, '#060d1a'); // Sky top
+            bgGrad.addColorStop(0.65, '#0f2342'); // Horizon
+            bgGrad.addColorStop(0.65, '#122b22'); // Palace Lawn
+            bgGrad.addColorStop(1, '#081410'); // Basin bottom
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Versailles Palace & Garden Silhouettes
+            drawPalaceSilhouette();
+
+            // 2. Draw Coordinate Grid & Axis
+            if (state.showGrid) {
+                drawGrid();
+            }
+
+            // 3. Draw Quiz Target (if quiz mode active)
+            if (state.mode === 'quiz') {
+                drawQuizTarget();
+            }
+
+            // 4. Draw Quadratic Function Curve y = -a(x - h)^2 + k
+            if (state.showCurve) {
+                drawParabolaCurve();
+            }
+
+            // 5. Draw Water Particles
+            if (state.showParticles) {
+                drawWaterParticles();
+            }
+
+            // 6. Draw Key Mathematical Points (Vertex, Roots, Handles)
+            if (state.showPoints) {
+                drawKeyPoints();
+            }
+
+            // 7. Draw Nozzle & Basin Structures
+            drawFountainStructures();
+        }
+
+        function drawPalaceSilhouette() {
+            // Horizon line y = 0
+            const groundPos = worldToScreen(0, 0);
+
+            // Draw Versailles Garden Water Basin
+            ctx.fillStyle = '#0b2438';
+            ctx.beginPath();
+            const bLeft = worldToScreen(-9.5, 0);
+            const bRight = worldToScreen(9.5, 0);
+            ctx.ellipse((bLeft.x + bRight.x) / 2, groundPos.y + 15, (bRight.x - bLeft.x) / 2, 25, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#d4af37';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Palace distant silhouette
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.6)';
+            ctx.beginPath();
+            const pY = groundPos.y - 40;
+            // Central palace block
+            ctx.rect(canvas.width * 0.3, pY - 25, canvas.width * 0.4, 25);
+            // Palace roof ornament
+            ctx.arc(canvas.width * 0.5, pY - 25, 15, Math.PI, 0);
+            ctx.fill();
+        }
+
+        function drawGrid() {
+            ctx.lineWidth = 1;
+
+            // Minor Grid Lines
+            ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)';
+            for (let x = Math.ceil(state.worldMinX); x <= state.worldMaxX; x++) {
+                const pt1 = worldToScreen(x, state.worldMinY);
+                const pt2 = worldToScreen(x, state.worldMaxY);
+                ctx.beginPath();
+                ctx.moveTo(pt1.x, pt1.y);
+                ctx.lineTo(pt2.x, pt2.y);
+                ctx.stroke();
+            }
+
+            for (let y = Math.ceil(state.worldMinY); y <= state.worldMaxY; y++) {
+                const pt1 = worldToScreen(state.worldMinX, y);
+                const pt2 = worldToScreen(state.worldMaxX, y);
+                ctx.beginPath();
+                ctx.moveTo(pt1.x, pt1.y);
+                ctx.lineTo(pt2.x, pt2.y);
+                ctx.stroke();
+            }
+
+            // Main X and Y Axes
+            ctx.strokeStyle = 'rgba(212, 175, 55, 0.4)';
+            ctx.lineWidth = 2;
+
+            // X-Axis (y = 0)
+            const origin = worldToScreen(0, 0);
+            const xAxisLeft = worldToScreen(state.worldMinX, 0);
+            const xAxisRight = worldToScreen(state.worldMaxX, 0);
+            ctx.beginPath();
+            ctx.moveTo(xAxisLeft.x, xAxisLeft.y);
+            ctx.lineTo(xAxisRight.x, xAxisRight.y);
+            ctx.stroke();
+
+            // Y-Axis (x = 0)
+            const yAxisBottom = worldToScreen(0, state.worldMinY);
+            const yAxisTop = worldToScreen(0, state.worldMaxY);
+            ctx.beginPath();
+            ctx.moveTo(yAxisBottom.x, yAxisBottom.y);
+            ctx.lineTo(yAxisTop.x, yAxisTop.y);
+            ctx.stroke();
+
+            // Axis Labels and Ticks
+            ctx.fillStyle = 'rgba(243, 229, 171, 0.7)';
+            ctx.font = '10px Noto Sans KR';
+            ctx.textAlign = 'center';
+
+            for (let x = Math.ceil(state.worldMinX); x <= state.worldMaxX; x += 2) {
+                if (x === 0) continue;
+                const p = worldToScreen(x, 0);
+                ctx.fillText(`${x}m`, p.x, p.y + 14);
+            }
+
+            ctx.textAlign = 'right';
+            for (let y = 2; y <= state.worldMaxY; y += 2) {
+                const p = worldToScreen(0, y);
+                ctx.fillText(`${y}m`, p.x - 6, p.y + 4);
+            }
+        }
+
+        function drawParabolaCurve() {
+            ctx.save();
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.shadowColor = '#0284c7';
+            ctx.shadowBlur = 8;
+
+            ctx.beginPath();
+            let started = false;
+
+            // Sample points along screen X
+            const step = (state.worldMaxX - state.worldMinX) / 200;
+            for (let x = state.worldMinX; x <= state.worldMaxX; x += step) {
+                const y = evalParabola(x);
+                if (y >= state.worldMinY) {
+                    const pt = worldToScreen(x, y);
+                    if (!started) {
+                        ctx.moveTo(pt.x, pt.y);
+                        started = true;
+                    } else {
+                        ctx.lineTo(pt.x, pt.y);
+                    }
+                }
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawWaterParticles() {
+            ctx.save();
+            for (let i = 0; i < state.particles.length; i++) {
+                const p = state.particles[i];
+                const screenPt = worldToScreen(p.x, p.y);
+
+                // Dynamic glow based on height
+                const heightRatio = Math.max(0, p.y / state.k);
+                ctx.fillStyle = `rgba(186, 230, 253, ${p.opacity})`;
+                ctx.beginPath();
+                ctx.arc(screenPt.x, screenPt.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Small water droplets spray
+                if (Math.random() < 0.2) {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+                    ctx.fillRect(screenPt.x + (Math.random() - 0.5) * 6, screenPt.y + (Math.random() - 0.5) * 6, 1.5, 1.5);
+                }
+            }
+            ctx.restore();
+        }
+
+        function drawKeyPoints() {
+            const vScreen = worldToScreen(state.h, state.k);
+            const roots = getRoots();
+
+            // 1. Draw Vertex Point (h, k)
+            ctx.save();
+            ctx.fillStyle = '#f59e0b'; // Gold
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(vScreen.x, vScreen.y, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Label Vertex
+            ctx.fillStyle = '#fef3c7';
+            ctx.font = 'bold 12px Noto Sans KR';
+            ctx.textAlign = 'center';
+            ctx.fillText(`꼭짓점 V (${state.h.toFixed(1)}, ${state.k.toFixed(1)})`, vScreen.x, vScreen.y - 14);
+
+            // 2. Draw Root Points (X Intercepts)
+            if (roots.length === 2) {
+                const r1Screen = worldToScreen(roots[0], 0);
+                const r2Screen = worldToScreen(roots[1], 0);
+
+                // Root 1 (Left)
+                ctx.fillStyle = '#06b6d4';
+                ctx.beginPath();
+                ctx.arc(r1Screen.x, r1Screen.y, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Root 2 (Right)
+                ctx.beginPath();
+                ctx.arc(r2Screen.x, r2Screen.y, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Root Labels
+                ctx.fillStyle = '#cff4fc';
+                ctx.font = '11px Noto Sans KR';
+                ctx.fillText(`x1: ${roots[0].toFixed(1)}m`, r1Screen.x, r1Screen.y + 20);
+                ctx.fillText(`x2: ${roots[1].toFixed(1)}m`, r2Screen.x, r2Screen.y + 20);
+
+                // Draw Horizontal Span Line
+                ctx.strokeStyle = 'rgba(6, 182, 212, 0.5)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(r1Screen.x, r1Screen.y);
+                ctx.lineTo(r2Screen.x, r2Screen.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Draw Dragging Indicator Halo if active
+            if (state.draggingHandle) {
+                let haloPt;
+                if (state.draggingHandle === 'vertex') haloPt = vScreen;
+                else if (state.draggingHandle === 'rootLeft' && roots[0] !== undefined) haloPt = worldToScreen(roots[0], 0);
+                else if (state.draggingHandle === 'rootRight' && roots[1] !== undefined) haloPt = worldToScreen(roots[1], 0);
+
+                if (haloPt) {
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(haloPt.x, haloPt.y, 14, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            }
+
+            ctx.restore();
+        }
+
+        function drawQuizTarget() {
+            const targetPt = worldToScreen(state.quiz.targetX, state.quiz.targetY);
+            const radiusPx = (state.quiz.targetRadius / (state.worldMaxX - state.worldMinX)) * canvas.width;
+
+            ctx.save();
+            // Golden Ring Urn Target
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = state.quiz.hit ? '#10b981' : '#f59e0b';
+            ctx.fillStyle = state.quiz.hit ? 'rgba(16, 185, 129, 0.3)' : 'rgba(245, 158, 11, 0.2)';
+
+            ctx.beginPath();
+            ctx.arc(targetPt.x, targetPt.y, radiusPx, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Target Icon / Label
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px FontAwesome, Noto Sans KR';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(state.quiz.hit ? '🎯 성공!' : '🎯 목표', targetPt.x, targetPt.y);
+
+            ctx.restore();
+        }
+
+        function drawFountainStructures() {
+            const roots = getRoots();
+            if (roots.length !== 2) return;
+
+            const ground = worldToScreen(0, 0);
+
+            // Draw Gold Sculpted Nozzle at roots
+            const drawNozzle = (x) => {
+                const pt = worldToScreen(x, 0);
+                ctx.fillStyle = '#d4af37';
+                ctx.fillRect(pt.x - 6, pt.y - 10, 12, 10);
+                ctx.fillStyle = '#aa7c11';
+                ctx.fillRect(pt.x - 4, pt.y - 14, 8, 4);
+            };
+
+            if (state.symmetry === 'symmetric' || state.symmetry === 'multi-arch') {
+                drawNozzle(roots[0]);
+                drawNozzle(roots[1]);
+            } else if (state.symmetry === 'single-right') {
+                drawNozzle(roots[0]);
+            } else if (state.symmetry === 'single-left') {
+                drawNozzle(roots[1]);
+            }
+        }
+
+        // --- Main Animation Loop ---
+        function animLoop() {
+            updateParticles();
+            renderCanvas();
+            requestAnimationFrame(animLoop);
+        }
+
+    </script>
+</body>
+</html>
